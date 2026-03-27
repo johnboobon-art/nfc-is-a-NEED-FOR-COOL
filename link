@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>...</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --fg: #f3f3f3;
+      --muted: #9a9a9a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: Arial, Helvetica, sans-serif;
+      overflow: hidden;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 720px;
+      padding: 32px;
+      text-align: center;
+    }
+
+    #mainText {
+      font-size: clamp(20px, 2.3vw, 30px);
+      line-height: 1.35;
+      letter-spacing: 0.02em;
+      min-height: 84px;
+      transition: opacity 0.12s ease, transform 0.08s linear;
+      user-select: none;
+    }
+
+    #btnText {
+      margin-top: 28px;
+      display: inline-block;
+      font-size: 14px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      transition: opacity 0.2s ease;
+    }
+
+    #btnText:hover {
+      opacity: 0.75;
+    }
+
+    .hint {
+      margin-top: 18px;
+      font-size: 11px;
+      color: #5d5d5d;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="mainText"></div>
+    <div id="btnText"></div>
+    <div class="hint" id="hintText"></div>
+  </div>
+
+  <script>
+    const TELEGRAM_URL = "https://t.me/InkBendy";
+
+    const lang = (navigator.language || "en").toLowerCase();
+
+    let currentLang = "en";
+    if (lang.startsWith("uk")) currentLang = "uk";
+    else if (lang.startsWith("es")) currentLang = "es";
+
+    const phrases = {
+      uk: [
+        "Фортуна — не хуй. В руки не візьмеш",
+        "Ти вже тут?",
+        "Скільки хвилин у двох метрах?",
+        "Між двома папугами я обираю книгу Гаррі Поттера.",
+        "Це не запитання",
+        "Сьогодні логіка прийшла без взуття.",
+        "Сьогодні ти вже помив свою сраку?",
+        "У квадраті немає середи."
+      ],
+      es: [
+        "La fortuna no es un polla: no se puede tocar",
+        "¿Ya estás aquí?",
+        "¿Cuántos minutos hay en dos metros?",
+        "Entre dos loros, elijo el libro de Harry Potter",
+        "Esto no es una pregunta.",
+        "Hoy la lógica vino sin zapatos.",
+        "¿Te has lavado el culo hoy?,",
+        "Dentro del cuadrado no hay miércoles"
+      ],
+      en: [
+        "Fortune is not a door handle.",
+        "So you found this?",
+        "How many minutes are in two meters?",
+        "Between two parrots, I choose Harry Potter.",
+        "This is not a question.",
+        "Logic arrived barefoot today.",
+        "DID YOU WASH YOUR ASS TODAY?",
+        "There is no Wednesday inside a square."
+      ]
+    };
+
+    const buttons = {
+      uk: "не натискай",
+      es: "no presiones",
+      en: "do not press"
+    };
+
+    const hints = {
+      uk: "це може бути посиланням",
+      es: "esto podría ser un enlace",
+      en: "this might be a link"
+    };
+
+    const mainText = document.getElementById("mainText");
+    const btnText = document.getElementById("btnText");
+    const hintText = document.getElementById("hintText");
+
+    let currentPhrase = "";
+
+    function randomItem(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function nextPhrase() {
+      const pool = phrases[currentLang];
+      let phrase = randomItem(pool);
+
+      while (phrase === currentPhrase && pool.length > 1) {
+        phrase = randomItem(pool);
+      }
+
+      currentPhrase = phrase;
+      mainText.textContent = phrase;
+    }
+
+    function glitchMove() {
+      const x = (Math.random() * 2 - 1).toFixed(2);
+      const y = (Math.random() * 2 - 1).toFixed(2);
+      mainText.style.transform = `translate(${x}px, ${y}px)`;
+    }
+
+    function flicker() {
+      mainText.style.opacity = "0";
+      setTimeout(() => {
+        mainText.style.opacity = "1";
+      }, 60 + Math.floor(Math.random() * 120));
+    }
+
+    function init() {
+      nextPhrase();
+      btnText.textContent = buttons[currentLang];
+      hintText.textContent = hints[currentLang];
+    }
+
+    btnText.addEventListener("click", () => {
+      window.location.href = TELEGRAM_URL;
+    });
+
+    setInterval(() => {
+      nextPhrase();
+    }, 5000);
+
+    setInterval(() => {
+      glitchMove();
+    }, 110);
+
+    setInterval(() => {
+      if (Math.random() > 0.68) flicker();
+    }, 1400);
+
+    init();
+  </script>
+</body>
+</html>
